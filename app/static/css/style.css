@@ -865,3 +865,272 @@ body.modal-open { overflow: hidden; }
         transition-duration: 0.01ms !important;
     }
 }
+
+/* 
+   Этап 2: проверки, сопоставление, осмотр, реконструкция
+*/
+
+.flash-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1rem 2rem 0;
+}
+
+.alert--success {
+    background: rgba(106,153,85,0.12);
+    border-color: var(--green);
+    color: #b8d9a8;
+}
+.alert--info {
+    background: rgba(212,163,115,0.10);
+    border-color: var(--gold);
+    color: #e0c8a8;
+}
+
+.badge--locked {
+    background: var(--surface-3);
+    color: var(--text-muted);
+}
+
+/* Проверки */
+.checks-list { display: grid; gap: 1rem; }
+.check-card {
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+}
+.check-card--done { border-color: rgba(106,153,85,0.4); }
+.check-card h3 { margin-bottom: 0.5rem; }
+.check-card p { color: var(--text-muted); margin-bottom: 1rem; }
+
+/* Сопоставление и осмотр */
+.compare-form, .search-form {
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    margin-bottom: 2rem;
+}
+.compare-form h3, .search-form h3 { margin-bottom: 0.5rem; }
+.compare-form p, .search-form p { color: var(--text-muted); margin-bottom: 1rem; }
+.compare-form form, .search-form form {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.compare-form select, .search-form select {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+}
+.search-form label {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.comparison-card {
+    padding: 1.2rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+}
+.comparison-card--done { border-left-color: var(--green); }
+.comparison-card__pair {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+}
+.comparison-card__conclusion { color: var(--text); }
+
+/* Форма обвинения */
+.accuse__section-title {
+    margin: 2rem 0 1rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--gold);
+}
+.accuse__hint {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+}
+.accuse__options, .accuse__evidence {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+.option {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.option:hover { border-color: var(--gold); }
+.option input[type="radio"], .option input[type="checkbox"] {
+    accent-color: var(--gold);
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+}
+.option input:checked ~ span { color: var(--gold); }
+
+/* Результат */
+.result__errors {
+    max-width: 600px;
+    margin: 0 auto 2rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius);
+    text-align: left;
+}
+.result__errors h3 { margin-bottom: 0.8rem; font-size: 1rem; }
+.result__errors ul { list-style: none; padding: 0; }
+.result__errors li { margin-bottom: 0.5rem; color: var(--text-muted); }
+.result__errors strong { color: var(--text); }
+
+.result--partial .result__stamp,
+.result--insufficient .result__stamp { color: var(--gold); border-color: var(--gold); }
+.result--wrong .result__stamp { color: var(--red-bright); border-color: var(--red); }
+
+/* Тизер обвинения на вкладке */
+.accuse-teaser {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+}
+.accuse-teaser__icon { font-size: 3rem; margin-bottom: 1rem; }
+.accuse-teaser h3 { color: var(--gold); margin-bottom: 0.8rem; }
+.accuse-teaser p { color: var(--text-muted); max-width: 420px; margin: 0 auto 1.5rem; }
+
+/*
+   Этап 3: аутентификация и навигация пользователя
+*/
+
+.topbar__nav {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.topbar__user {
+    color: var(--gold);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+}
+
+.topbar__logout {
+    display: inline;
+    margin: 0;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    color: var(--red-bright);
+}
+
+.page-auth .main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 2.5rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+.auth-card h1 {
+    font-size: 1.8rem;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+}
+
+.auth-card__lead {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+}
+
+.auth-form {
+    display: grid;
+    gap: 1.2rem;
+    text-align: left;
+}
+
+.auth-form label {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(212, 163, 115, 0.2);
+}
+
+.auth-form .btn {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.auth-card__switch {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}

@@ -1,5 +1,8 @@
 import os
 from datetime import timedelta
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 class Config:
@@ -8,3 +11,9 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
     TEMPLATES_AUTO_RELOAD = True
+
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        "DATABASE_URL",
+        f"sqlite:///{BASE_DIR / 'delo404.db'}",
+    )
+    SQLALCHEMY_TRACK_MODIFICATIONS = False

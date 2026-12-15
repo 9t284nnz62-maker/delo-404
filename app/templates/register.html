@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · Дело №404{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1>Регистрация следователя</h1>
+    <p class="auth-card__lead">Создайте учётную запись, чтобы сохранять прогресс расследования.</p>
+
+    <form method="post" class="auth-form">
+        <label>
+            Имя пользователя
+            <input type="text" name="username" value="{{ username or '' }}" required minlength="3" maxlength="32" autocomplete="username">
+        </label>
+
+        <label>
+            Пароль
+            <input type="password" name="password" required minlength="6" autocomplete="new-password">
+        </label>
+
+        <label>
+            Повторите пароль
+            <input type="password" name="confirm" required minlength="6" autocomplete="new-password">
+        </label>
+
+        <button type="submit" class="btn btn--primary">Создать аккаунт</button>
+    </form>
+
+    <p class="auth-card__switch">
+        Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a>
+    </p>
+</div>
+{% endblock %}

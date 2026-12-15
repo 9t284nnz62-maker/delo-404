@@ -17,12 +17,32 @@
             <span class="topbar__case">№404</span>
             <span class="topbar__label">Архив особых дел</span>
         </a>
+
         <nav class="topbar__nav">
             <a href="{{ url_for('main.index') }}">Главная</a>
+            {% if current_user.is_authenticated %}
+                <span class="topbar__user">🕵 {{ current_user.username }}</span>
+                <form method="post" action="{{ url_for('auth.logout') }}" class="topbar__logout">
+                    <button type="submit" class="link-button">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Войти</a>
+                <a href="{{ url_for('auth.register') }}">Регистрация</a>
+            {% endif %}
         </nav>
     </header>
 
     <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert--{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
         {% block content %}{% endblock %}
     </main>
 

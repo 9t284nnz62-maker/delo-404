@@ -1,15 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}
-Дело №{{ case.number }} · {{ case.title }}
-{% endblock %}
-
+{% block title %}Дело №{{ case.number }} · {{ case.title }}{% endblock %}
 {% block body_class %}page-case{% endblock %}
 
 {% block content %}
 
 <style>
-    /* Оформление опросов в существующем стиле сайта */
     .interview-note {
         margin: 0 0 24px;
         padding: 16px 20px;
@@ -20,25 +16,14 @@
         font-size: 16px;
         line-height: 1.6;
     }
-
-    .interview-list {
-        margin-top: 24px;
-        text-align: left;
-    }
-
-    .interview-list__title {
-        margin: 0 0 12px;
-        color: #d2ac7a;
-        font-size: 18px;
-    }
-
+    .interview-list { margin-top: 24px; text-align: left; }
+    .interview-list__title { margin: 0 0 12px; color: #d2ac7a; font-size: 18px; }
     .interview-question {
         margin-bottom: 10px;
         border: 1px solid rgba(205, 166, 115, 0.3);
         border-radius: 6px;
         background: rgba(0, 0, 0, 0.15);
     }
-
     .interview-question summary {
         padding: 14px;
         color: #eee5d9;
@@ -47,21 +32,15 @@
         line-height: 1.5;
         overflow-wrap: anywhere;
     }
-
-    .interview-question summary:hover {
-        background: rgba(205, 166, 115, 0.08);
-    }
-
+    .interview-question summary:hover { background: rgba(205, 166, 115, 0.08); }
     .interview-question summary:focus-visible {
         outline: 2px solid #d2ac7a;
         outline-offset: 3px;
     }
-
     .interview-question[open] summary {
         border-bottom: 1px solid rgba(205, 166, 115, 0.25);
         color: #d2ac7a;
     }
-
     .interview-answer {
         margin: 0;
         padding: 14px;
@@ -70,14 +49,8 @@
         line-height: 1.7;
         overflow-wrap: anywhere;
     }
-
-    .interview-answer strong {
-        color: #d2ac7a;
-    }
-
-    .interview-suspects > .suspect {
-        min-width: 0;
-    }
+    .interview-answer strong { color: #d2ac7a; }
+    .interview-suspects > .suspect { min-width: 0; }
 </style>
 
 <div class="case">
@@ -92,43 +65,24 @@
 
         <div class="progress">
             <div class="progress__bar">
-                <div
-                    class="progress__fill"
-                    style="width: {{ progress.pct }}%"
-                ></div>
+                <div class="progress__fill" style="width: {{ progress.pct }}%"></div>
             </div>
-
             <span class="progress__label">
-                Изучено улик:
-                {{ progress.studied }} / {{ progress.total }}
+                Изучено улик: {{ progress.studied }} / {{ progress.total }}
             </span>
         </div>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Разделы расследования">
-        <button type="button" class="tab" data-tab="brief" role="tab">
-            📋 Дело
-        </button>
-
-        <button type="button" class="tab" data-tab="evidence" role="tab">
-            📌 Доска улик
-        </button>
-
-        <button type="button" class="tab" data-tab="suspects" role="tab">
-            🕵 Подозреваемые
-        </button>
-
-        <button type="button" class="tab" data-tab="phone" role="tab">
-            📱 Телефон
-        </button>
-
-        <button type="button" class="tab" data-tab="email" role="tab">
-            ✉ Почта
-        </button>
-
-        <button type="button" class="tab" data-tab="accuse" role="tab">
-            ⚖ Обвинение
-        </button>
+        <button type="button" class="tab" data-tab="brief" role="tab">📋 Дело</button>
+        <button type="button" class="tab" data-tab="evidence" role="tab">📌 Доска улик</button>
+        <button type="button" class="tab" data-tab="suspects" role="tab">🕵 Подозреваемые</button>
+        <button type="button" class="tab" data-tab="phone" role="tab">📱 Телефон</button>
+        <button type="button" class="tab" data-tab="email" role="tab">✉ Почта</button>
+        <button type="button" class="tab" data-tab="checks" role="tab">🔍 Проверки</button>
+        <button type="button" class="tab" data-tab="compare" role="tab">🔗 Сопоставление</button>
+        <button type="button" class="tab" data-tab="search" role="tab">🧭 Осмотр</button>
+        <button type="button" class="tab" data-tab="accuse" role="tab">⚖ Обвинение</button>
     </nav>
 
     <div class="tabs-content">
@@ -140,11 +94,9 @@
                     <div class="paper__label">Завязка</div>
                     <h2 class="paper__title">Что произошло</h2>
                 </div>
-
                 <div class="paper__body">
                     {{ case.briefing | safe }}
                 </div>
-
                 <div class="paper__facts">
                     {% for fact in case.facts %}
                         <dl class="fact">
@@ -153,14 +105,20 @@
                         </dl>
                     {% endfor %}
                 </div>
+                {% if case.rules %}
+                    <hr style="margin: 2rem 0; border: none; border-top: 1px dashed var(--border);">
+                    <div class="paper__label">Правила расследования</div>
+                    <div class="paper__body">{{ case.rules | safe }}</div>
+                {% endif %}
             </article>
         </section>
 
         <!-- Доска улик -->
         <section class="panel" data-panel="evidence">
             <div class="corkboard">
-                {% for mat in case.materials.values() %}
+                {% for mat in materials %}
                     {% set is_studied = mat.id in studied %}
+                    {% set is_available = mat.available_now %}
 
                     <div
                         class="evidence"
@@ -170,45 +128,26 @@
                     >
                         <span class="evidence__pin"></span>
 
-                        {% if mat.available %}
+                        {% if is_available %}
                             <button
                                 type="button"
                                 class="evidence__card {% if is_studied %}is-studied{% endif %}"
                                 data-modal="modal-{{ mat.id }}"
                             >
-                                <span class="evidence__icon">
-                                    {{ mat.icon }}
-                                </span>
-
-                                <span class="evidence__title">
-                                    {{ mat.title }}
-                                </span>
-
-                                <span class="evidence__subtitle">
-                                    {{ mat.subtitle }}
-                                </span>
-
+                                <span class="evidence__icon">{{ mat.icon }}</span>
+                                <span class="evidence__title">{{ mat.title }}</span>
+                                <span class="evidence__subtitle">{{ mat.subtitle }}</span>
                                 {% if is_studied %}
-                                    <span class="badge badge--ok">
-                                        ✓ изучено
-                                    </span>
+                                    <span class="badge badge--ok">✓ изучено</span>
                                 {% else %}
-                                    <span class="badge badge--new">
-                                        новая
-                                    </span>
+                                    <span class="badge badge--new">новая</span>
                                 {% endif %}
                             </button>
                         {% else %}
                             <div class="evidence__card evidence__card--locked">
                                 <span class="evidence__icon">🔒</span>
-
-                                <span class="evidence__title">
-                                    {{ mat.title }}
-                                </span>
-
-                                <span class="evidence__subtitle">
-                                    {{ mat.hint }}
-                                </span>
+                                <span class="evidence__title">{{ mat.title }}</span>
+                                <span class="evidence__subtitle">{{ mat.hint }}</span>
                             </div>
                         {% endif %}
                     </div>
@@ -216,52 +155,34 @@
             </div>
         </section>
 
-        <!-- Подозреваемые и вопросы -->
+        <!-- Подозреваемые -->
         <section class="panel" data-panel="suspects">
             <p class="interview-note">
                 Нажмите на вопрос, чтобы прочитать ответ.
                 Показания персонажей — это их версии событий.
-                Сравнивайте их с документами, письмами
-                и перепиской.
+                Сравнивайте их с документами, письмами и перепиской.
             </p>
 
             <div class="suspects interview-suspects">
                 {% for s in case.suspects %}
                     <article class="suspect">
-                        <div class="suspect__portrait">
-                            {{ s.initial }}
-                        </div>
-
+                        <div class="suspect__portrait">{{ s.initial }}</div>
                         <h3 class="suspect__name">{{ s.name }}</h3>
                         <p class="suspect__role">{{ s.role }}</p>
-
-                        <p class="suspect__motive">
-                            Возможный мотив: {{ s.motive }}
-                        </p>
+                        <p class="suspect__motive">Возможный мотив: {{ s.motive }}</p>
 
                         <div class="interview-list">
-                            <h4 class="interview-list__title">
-                                Вопросы
-                            </h4>
-
+                            <h4 class="interview-list__title">Вопросы</h4>
                             {% for question in s.get("questions", []) %}
-                                <details
-                                    class="interview-question"
-                                    id="question-{{ question.id }}"
-                                >
-                                    <summary>
-                                        {{ question.question }}
-                                    </summary>
-
+                                <details class="interview-question" id="question-{{ question.id }}">
+                                    <summary>{{ question.question }}</summary>
                                     <p class="interview-answer">
                                         <strong>{{ s.name }}:</strong>
                                         {{ question.answer }}
                                     </p>
                                 </details>
                             {% else %}
-                                <p class="interview-answer">
-                                    Вопросы пока не подготовлены.
-                                </p>
+                                <p class="interview-answer">Вопросы пока не подготовлены.</p>
                             {% endfor %}
                         </div>
                     </article>
@@ -272,43 +193,20 @@
         <!-- Телефон -->
         <section class="panel" data-panel="phone">
             {% set phone = case.materials.get("m2") %}
-
-            {% if phone and phone.available %}
+            {% if phone and phone.id in available %}
                 <article class="paper paper--large">
                     <div class="paper__header">
-                        <div class="paper__label">
-                            📱 Материал {{ phone.id | upper }}
-                        </div>
-
-                        <h2 class="paper__title">
-                            {{ phone.title }}
-                        </h2>
-
-                        <p class="paper__subtitle">
-                            {{ phone.subtitle }}
-                        </p>
+                        <div class="paper__label">📱 Материал {{ phone.id | upper }}</div>
+                        <h2 class="paper__title">{{ phone.title }}</h2>
+                        <p class="paper__subtitle">{{ phone.subtitle }}</p>
                     </div>
-
-                    <div class="paper__body">
-                        {{ phone.content | safe }}
-                    </div>
-
+                    <div class="paper__body">{{ phone.content | safe }}</div>
                     <div class="paper__footer">
                         {% if phone.id in studied %}
-                            <span class="badge badge--ok">
-                                ✓ Переписка изучена
-                            </span>
+                            <span class="badge badge--ok">✓ Переписка изучена</span>
                         {% else %}
-                            <form
-                                method="post"
-                                action="{{ url_for('game.study_material', case_id=case.id, material_id=phone.id) }}"
-                            >
-                                <button
-                                    type="submit"
-                                    class="btn btn--primary"
-                                >
-                                    Отметить изученным
-                                </button>
+                            <form method="post" action="{{ url_for('game.study_material', case_id=case.id, material_id=phone.id) }}">
+                                <button type="submit" class="btn btn--primary">Отметить изученным</button>
                             </form>
                         {% endif %}
                     </div>
@@ -317,47 +215,181 @@
                 <div class="locked-screen">
                     <div class="locked-screen__icon">📱</div>
                     <h3>Данные телефона пока недоступны</h3>
-
-                    <p>
-                        {% if phone %}
-                            {{ phone.hint }}
-                        {% else %}
-                            Материал ещё не добавлен в дело.
-                        {% endif %}
-                    </p>
+                    <p>{{ phone.hint if phone else "Материал ещё не добавлен в дело." }}</p>
                 </div>
             {% endif %}
         </section>
 
-        <!-- Служебная почта -->
+        <!-- Почта -->
         <section class="panel" data-panel="email">
-            {% set email = case.get("email") %}
-
-            {% if email %}
+            {% set email = case.materials.get("m4") %}
+            {% if email and email.id in available %}
                 <article class="paper paper--large">
                     <div class="paper__header">
-                        <div class="paper__label">
-                            ✉ Служебная переписка
-                        </div>
-
-                        <h2 class="paper__title">
-                            {{ email.title }}
-                        </h2>
-
-                        <p class="paper__subtitle">
-                            {{ email.subtitle }}
-                        </p>
+                        <div class="paper__label">✉ Служебная переписка</div>
+                        <h2 class="paper__title">{{ email.title }}</h2>
+                        <p class="paper__subtitle">{{ email.subtitle }}</p>
                     </div>
-
-                    <div class="paper__body">
-                        {{ email.content | safe }}
+                    <div class="paper__body">{{ email.content | safe }}</div>
+                    <div class="paper__footer">
+                        {% if email.id in studied %}
+                            <span class="badge badge--ok">✓ Почта изучена</span>
+                        {% else %}
+                            <form method="post" action="{{ url_for('game.study_material', case_id=case.id, material_id=email.id) }}">
+                                <button type="submit" class="btn btn--primary">Отметить изученным</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </article>
             {% else %}
                 <div class="locked-screen">
                     <div class="locked-screen__icon">✉</div>
                     <h3>Почта пока недоступна</h3>
-                    <p>Письма ещё не добавлены в материалы дела.</p>
+                    <p>{{ email.hint if email else "Письма ещё не добавлены в материалы дела." }}</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Проверки -->
+        <section class="panel" data-panel="checks">
+            {% if checks %}
+                <div class="checks-list">
+                    {% for ch in checks %}
+                        <div class="check-card {% if ch.done %}check-card--done{% endif %}">
+                            <h3>{{ ch.title }}</h3>
+                            <p>{{ ch.description }}</p>
+                            {% if ch.done %}
+                                <span class="badge badge--ok">✓ Выполнено</span>
+                            {% elif ch.can_run %}
+                                <form method="post" action="{{ url_for('game.run_check', case_id=case.id, check_id=ch.id) }}">
+                                    <button type="submit" class="btn btn--primary">Выполнить проверку</button>
+                                </form>
+                            {% else %}
+                                <span class="badge badge--locked">🔒 Требуются улики</span>
+                                <p style="margin-top: 0.5rem; font-size: 0.85rem;">
+                                    Нужны изученные:
+                                    {% for req in ch.requires %}
+                                        {{ req | upper }}{% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="locked-screen">
+                    <div class="locked-screen__icon">🔍</div>
+                    <h3>Проверки пока не назначены</h3>
+                    <p>Сначала изучите материалы на доске улик.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Сопоставление -->
+        <section class="panel" data-panel="compare">
+            {% if studied_list | length >= 2 %}
+                <div class="compare-form">
+                    <h3>Сопоставить улики</h3>
+                    <p>Выберите две изученные улики. Порядок не важен.</p>
+                    <form method="post" action="{{ url_for('game.compare', case_id=case.id) }}">
+                        <select name="left" required>
+                            <option value="">— улика 1 —</option>
+                            {% for mat in studied_list %}
+                                <option value="{{ mat.id }}">{{ mat.id | upper }} · {{ mat.title }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="right" required>
+                            <option value="">— улика 2 —</option>
+                            {% for mat in studied_list %}
+                                <option value="{{ mat.id }}">{{ mat.id | upper }} · {{ mat.title }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn--primary">Сопоставить</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="locked-screen">
+                    <div class="locked-screen__icon">🔗</div>
+                    <h3>Пока нечего сопоставлять</h3>
+                    <p>Изучите как минимум две улики, чтобы приступить к сопоставлению.</p>
+                </div>
+            {% endif %}
+
+            {% set done_comps = comparisons | selectattr("done") | list %}
+            {% if done_comps %}
+                <h3 style="margin: 2rem 0 1rem; font-family: var(--font-display);">Выполненные сопоставления</h3>
+                {% for comp in done_comps %}
+                    <div class="comparison-card comparison-card--done">
+                        <div class="comparison-card__pair">
+                            {{ comp.pair[0] | upper }} + {{ comp.pair[1] | upper }}
+                        </div>
+                        <p class="comparison-card__conclusion">✓ {{ comp.conclusion }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </section>
+
+        <!-- Осмотр -->
+        <section class="panel" data-panel="search">
+            {% if search %}
+                {% if search.done %}
+                    <div class="locked-screen" style="border-style: solid; border-color: rgba(106,153,85,0.5);">
+                        <div class="locked-screen__icon">✅</div>
+                        <h3>Осмотр выполнен</h3>
+                        <p>{{ search.success_text }}</p>
+                    </div>
+                {% elif not search.can_run %}
+                    <div class="locked-screen">
+                        <div class="locked-screen__icon">🔒</div>
+                        <h3>Осмотр пока невозможен</h3>
+                        <p>{{ search.not_enough }}</p>
+                        {% if search.requires %}
+                            <p style="margin-top: 1rem; font-size: 0.85rem;">
+                                Нужны изученные:
+                                {% for req in search.requires %}
+                                    {{ req | upper }}{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="search-form">
+                        <h3>{{ search.title }}</h3>
+                        <p>{{ search.description }}</p>
+                        <form method="post" action="{{ url_for('game.run_search', case_id=case.id) }}">
+                            <label>Зона
+                                <select name="zone" required>
+                                    <option value="">— выберите —</option>
+                                    {% for z in search.zones %}
+                                        <option value="{{ z.id }}">{{ z.label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label>Контейнер
+                                <select name="container" required>
+                                    <option value="">— выберите —</option>
+                                    {% for c in search.containers %}
+                                        <option value="{{ c.id }}">{{ c.label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label>Предмет
+                                <select name="item" required>
+                                    <option value="">— выберите —</option>
+                                    {% for it in search['items'] %}
+                                        <option value="{{ it.id }}">{{ it.label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <button type="submit" class="btn btn--primary">Провести осмотр</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="locked-screen">
+                    <div class="locked-screen__icon">🧭</div>
+                    <h3>Осмотр не предусмотрен</h3>
+                    <p>В этом деле осмотр не требуется.</p>
                 </div>
             {% endif %}
         </section>
@@ -367,16 +399,8 @@
             <div class="accuse-teaser">
                 <div class="accuse-teaser__icon">⚖</div>
                 <h3>Выдвинуть обвинение</h3>
-
-                <p>
-                    Изучите материалы и проверьте версии,
-                    прежде чем выбирать подозреваемого.
-                </p>
-
-                <a
-                    href="{{ url_for('game.accuse', case_id=case.id) }}"
-                    class="btn btn--primary"
-                >
+                <p>Изучите материалы и проверьте версии, прежде чем выбирать подозреваемого.</p>
+                <a href="{{ url_for('game.accuse', case_id=case.id) }}" class="btn btn--primary">
                     Перейти к обвинению
                 </a>
             </div>
@@ -385,81 +409,38 @@
     </div>
 
     <footer class="case__footer">
-        <form
-            method="post"
-            action="{{ url_for('game.reset_case', case_id=case.id) }}"
-        >
-            <button type="submit" class="btn btn--danger-ghost">
-                ↺ Сбросить прогресс
-            </button>
+        <form method="post" action="{{ url_for('game.reset_case', case_id=case.id) }}">
+            <button type="submit" class="btn btn--danger-ghost">↺ Сбросить прогресс</button>
         </form>
     </footer>
 </div>
 
-<!-- Окна документов на доске улик -->
-{% for mat in case.materials.values() if mat.available %}
+<!-- Модалки для доступных улик -->
+{% for mat in materials if mat.available_now %}
     <div class="modal" id="modal-{{ mat.id }}">
         <div class="modal__dialog">
-            <button
-                type="button"
-                class="modal__close"
-                data-close
-                aria-label="Закрыть"
-            >
-                ×
-            </button>
-
+            <button type="button" class="modal__close" data-close aria-label="Закрыть">×</button>
             <article class="paper">
                 <div class="paper__header">
-                    <div class="paper__label">
-                        Улика {{ mat.id | upper }}
-                    </div>
-
+                    <div class="paper__label">Улика {{ mat.id | upper }}</div>
                     <h2 class="paper__title">{{ mat.title }}</h2>
                     <p class="paper__subtitle">{{ mat.subtitle }}</p>
                 </div>
-
-                <div class="paper__body">
-                    {{ mat.content | safe }}
-                </div>
-
+                <div class="paper__body">{{ mat.content | safe }}</div>
                 <div class="paper__footer">
                     {% if mat.id in studied %}
-                        <span class="badge badge--ok">
-                            ✓ Уже изучено
-                        </span>
-
-                        <button
-                            type="button"
-                            class="btn btn--ghost"
-                            data-close
-                        >
-                            Закрыть
-                        </button>
+                        <span class="badge badge--ok">✓ Уже изучено</span>
+                        <button type="button" class="btn btn--ghost" data-close>Закрыть</button>
                     {% else %}
-                        <form
-                            method="post"
-                            action="{{ url_for('game.study_material', case_id=case.id, material_id=mat.id) }}"
-                        >
-                            <button
-                                type="submit"
-                                class="btn btn--primary"
-                            >
-                                Отметить изученным
-                            </button>
+                        <form method="post" action="{{ url_for('game.study_material', case_id=case.id, material_id=mat.id) }}">
+                            <button type="submit" class="btn btn--primary">Отметить изученным</button>
                         </form>
-
-                        <button
-                            type="button"
-                            class="btn btn--ghost"
-                            data-close
-                        >
-                            Позже
-                        </button>
+                        <button type="button" class="btn btn--ghost" data-close>Позже</button>
                     {% endif %}
                 </div>
             </article>
         </div>
     </div>
 {% endfor %}
+
 {% endblock %}

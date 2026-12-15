@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Вход · Дело №404{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1>Вход в архив</h1>
+    <p class="auth-card__lead">Только следователи допускаются к материалам дела.</p>
+
+    <form method="post" class="auth-form">
+        <label>
+            Имя пользователя
+            <input type="text" name="username" value="{{ username or '' }}" required minlength="3" maxlength="32" autocomplete="username">
+        </label>
+
+        <label>
+            Пароль
+            <input type="password" name="password" required minlength="6" autocomplete="current-password">
+        </label>
+
+        <button type="submit" class="btn btn--primary">Войти</button>
+    </form>
+
+    <p class="auth-card__switch">
+        Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a>
+    </p>
+</div>
+{% endblock %}

@@ -10,20 +10,19 @@
         <span class="tag">Дело №{{ case.number }}</span>
         <h1 class="accuse__title">Выдвинуть обвинение</h1>
         <p class="accuse__lead">
-            Внимательно изучите подозреваемых. Если ошибётесь — дело будет закрыто,
-            а преступник останется на свободе.
+            Восстановите картину преступления: кто, зачем, как и где.
+            Подкрепите версию доказательствами с вашей доски улик.
         </p>
     </header>
 
-    {% if error %}
-        <div class="alert alert--error">{{ error }}</div>
-    {% endif %}
-
     <form method="post" class="accuse__form">
+
+        <h2 class="accuse__section-title">1. Кто виновен?</h2>
         <div class="suspects suspects--selectable">
             {% for s in case.suspects %}
                 <label class="suspect suspect--selectable">
-                    <input type="radio" name="suspect" value="{{ s.id }}" required>
+                    <input type="radio" name="suspect" value="{{ s.id }}"
+                           {% if prev.suspect == s.id %}checked{% endif %} required>
                     <div class="suspect__inner">
                         <div class="suspect__portrait">{{ s.initial }}</div>
                         <h3 class="suspect__name">{{ s.name }}</h3>
@@ -33,6 +32,55 @@
                 </label>
             {% endfor %}
         </div>
+
+        <h2 class="accuse__section-title">2. Мотив</h2>
+        <div class="accuse__options">
+            {% for opt in options.motives %}
+                <label class="option">
+                    <input type="radio" name="motive" value="{{ opt.id }}"
+                           {% if prev.motive == opt.id %}checked{% endif %} required>
+                    <span>{{ opt.label }}</span>
+                </label>
+            {% endfor %}
+        </div>
+
+        <h2 class="accuse__section-title">3. Способ</h2>
+        <div class="accuse__options">
+            {% for opt in options.methods %}
+                <label class="option">
+                    <input type="radio" name="method" value="{{ opt.id }}"
+                           {% if prev.method == opt.id %}checked{% endif %} required>
+                    <span>{{ opt.label }}</span>
+                </label>
+            {% endfor %}
+        </div>
+
+        <h2 class="accuse__section-title">4. Место сокрытия</h2>
+        <div class="accuse__options">
+            {% for opt in options.hiding_places %}
+                <label class="option">
+                    <input type="radio" name="hiding" value="{{ opt.id }}"
+                           {% if prev.hiding == opt.id %}checked{% endif %} required>
+                    <span>{{ opt.label }}</span>
+                </label>
+            {% endfor %}
+        </div>
+
+        <h2 class="accuse__section-title">5. Доказательства</h2>
+        <p class="accuse__hint">Отметьте улики, которые подтверждают вашу версию.</p>
+        {% if studied_materials %}
+            <div class="accuse__evidence">
+                {% for mat in studied_materials %}
+                    <label class="option">
+                        <input type="checkbox" name="evidence" value="{{ mat.id }}"
+                               {% if prev.evidence and mat.id in prev.evidence %}checked{% endif %}>
+                        <span>{{ mat.id | upper }} · {{ mat.title }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="accuse__hint">Вы ещё не изучили ни одной улики. Вернитесь к делу и соберите доказательства.</p>
+        {% endif %}
 
         <div class="accuse__actions">
             <a href="{{ url_for('game.case_view', case_id=case.id) }}" class="btn btn--ghost">Отмена</a>

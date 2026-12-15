@@ -3,34 +3,82 @@
 {% block body_class %}page-result{% endblock %}
 
 {% block content %}
-<div class="result result--{% if correct %}win{% else %}lose{% endif %}">
-    <div class="result__stamp">{% if correct %}РЕШЕНО{% else %}НЕ РАСКРЫТО{% endif %}</div>
-    <h1 class="result__title">
-        {% if correct %}Дело закрыто{% else %}Дело повисло в воздухе{% endif %}
-    </h1>
+<div class="result result--{{ result_type }}">
 
-    {% if correct %}
-        <p class="result__lead">Ваша версия подтвердилась. Подозреваемый задержан.</p>
-    {% else %}
+    {% if result_type == "full" %}
+        <div class="result__stamp">РАСКРЫТО</div>
+        <h1 class="result__title">Дело закрыто</h1>
+        <p class="result__lead">Ваша версия полностью подтвердилась. Преступник задержан.</p>
+    {% elif result_type == "partial" %}
+        <div class="result__stamp">ЧАСТИЧНО</div>
+        <h1 class="result__title">Виновный установлен, но реконструкция неполна</h1>
         <p class="result__lead">
-            Обвинение не подтвердилось. Улик недостаточно — настоящий преступник ушёл от ответа.
+            Версия связывает подозреваемого с преступлением,
+            но часть деталей не соответствует доказательствам.
+        </p>
+    {% elif result_type == "insufficient" %}
+        <div class="result__stamp">НЕДОСТАТОЧНО</div>
+        <h1 class="result__title">Недостаточно доказательств</h1>
+        <p class="result__lead">
+            Вы указали возможного виновного, но обвинение пока не обосновано.
+            Соберите больше улик.
+        </p>
+    {% else %}
+        <div class="result__stamp">ОШИБКА</div>
+        <h1 class="result__title">Обвинение не подтвердилось</h1>
+        <p class="result__lead">
+            Выбранный человек не причастен. Проверьте алиби
+            и сопоставьте факты заново.
         </p>
     {% endif %}
 
-    <article class="paper paper--large">
-        <div class="paper__header">
-            <div class="paper__label">Пояснение следователя</div>
-            <h2 class="paper__title">Что произошло на самом деле</h2>
+    {% if errors %}
+        <div class="result__errors">
+            <h3>Где ошибка в реконструкции:</h3>
+            <ul>
+                {% for err in errors %}
+                    <li>
+                        <strong>{{ err.label }}:</strong> {{ err.hint }}
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
-        <div class="paper__body">
-            <p>{{ case.solution.explanation }}</p>
+    {% endif %}
+
+    {% if missing %}
+        <div class="result__errors">
+            <h3>Чего не хватает в доказательствах:</h3>
+            <ul>
+                {% for m in missing %}
+                    <li>
+                        <strong>{{ m.label }}:</strong> {{ m.hint }}
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
-    </article>
+    {% endif %}
+
+    {% if result_type == "full" %}
+        <article class="paper paper--large">
+            <div class="paper__header">
+                <div class="paper__label">Пояснение следователя</div>
+                <h2 class="paper__title">Что произошло на самом деле</h2>
+            </div>
+            <div class="paper__body">
+                <p>{{ case.solution.explanation }}</p>
+            </div>
+        </article>
+    {% endif %}
 
     <div class="result__actions">
         <a href="{{ url_for('game.case_view', case_id=case.id) }}" class="btn btn--ghost">
             Вернуться к делу
         </a>
+        {% if result_type != "full" %}
+            <a href="{{ url_for('game.accuse', case_id=case.id) }}" class="btn btn--primary">
+                Исправить обвинение
+            </a>
+        {% endif %}
         <form method="post" action="{{ url_for('game.reset_case', case_id=case.id) }}" style="display:inline">
             <button type="submit" class="btn btn--primary">Пройти заново</button>
         </form>
